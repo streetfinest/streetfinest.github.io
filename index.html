@@ -2,36 +2,303 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=login.html" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Redirecting to Login - StreetFinest</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors Casino Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --bg: #0f172a;
+      --win: #22c55e;
+      --loss: #dc2626;
+      --gold: #fbbf24;
+    }
+
     body {
-      font-family: 'Poppins', sans-serif;
-      background: #070e2d;
-      color: gold;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      flex-direction: column;
-      text-align: center;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 45%);
+      min-height: 100vh;
     }
 
-    a {
-      color: #0077be;
-      text-decoration: none;
-      margin-top: 10px;
+    .casino-card {
+      background: linear-gradient(160deg, #111827 0%, #0b1022 100%);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(251, 191, 36, 0.06) inset;
     }
 
-    a:hover {
-      text-decoration: underline;
+    .move-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .move-card:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.7);
+    }
+
+    .reveal-pulse {
+      animation: revealPulse 0.75s ease-in-out;
+    }
+
+    @keyframes revealPulse {
+      0% {
+        transform: scale(0.85);
+        opacity: 0;
+        filter: blur(2px);
+      }
+      50% {
+        transform: scale(1.08);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        filter: blur(0);
+      }
+    }
+
+    .status-win {
+      color: var(--win);
+      text-shadow: 0 0 12px rgba(34, 197, 94, 0.65);
+    }
+
+    .status-loss {
+      color: var(--loss);
+      text-shadow: 0 0 12px rgba(220, 38, 38, 0.65);
+    }
+
+    .status-draw {
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
     }
   </style>
 </head>
-<body>
-  <h1>Welcome to StreetFinest</h1>
-  <p>Redirecting you to the login page...</p>
-  <a href="login.html">Click here if you are not redirected</a>
+<body class="text-slate-100 p-4 sm:p-8 font-sans">
+  <main class="max-w-5xl mx-auto space-y-6">
+    <header class="casino-card rounded-2xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <p class="text-sm uppercase tracking-[0.2em] text-slate-400">User Balance</p>
+        <p id="balanceDisplay" class="text-3xl font-bold text-amber-300">$1,000.00</p>
+      </div>
+      <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold w-fit">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#22c55e]"></span>
+        Provably Fair
+      </span>
+    </header>
+
+    <section class="casino-card rounded-2xl p-4 sm:p-6 space-y-4">
+      <h2 class="text-xl font-bold text-amber-300">Place Your Bet</h2>
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <label for="betAmount" class="text-sm text-slate-300">Bet Amount</label>
+        <input id="betAmount" type="number" min="1" step="1" value="10"
+          class="w-full sm:w-48 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <div class="flex flex-wrap gap-2">
+          <button data-bet="1" class="quick-bet px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600">$1</button>
+          <button data-bet="5" class="quick-bet px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600">$5</button>
+          <button data-bet="10" class="quick-bet px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600">$10</button>
+          <button data-bet="all" class="quick-bet px-3 py-2 rounded-lg bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 border border-amber-500/50">All In</button>
+        </div>
+      </div>
+      <p id="feedback" class="text-sm text-slate-400">Choose your move to start the round.</p>
+    </section>
+
+    <section class="grid lg:grid-cols-2 gap-6">
+      <div class="casino-card rounded-2xl p-4 sm:p-6">
+        <h3 class="text-lg font-semibold mb-4 text-amber-300">Your Move</h3>
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <button class="move-card rounded-xl border border-slate-600 bg-slate-900/70 p-4 text-center" data-move="rock">
+            <p class="text-4xl mb-1">✊</p>
+            <p class="font-medium">Rock</p>
+          </button>
+          <button class="move-card rounded-xl border border-slate-600 bg-slate-900/70 p-4 text-center" data-move="paper">
+            <p class="text-4xl mb-1">✋</p>
+            <p class="font-medium">Paper</p>
+          </button>
+          <button class="move-card rounded-xl border border-slate-600 bg-slate-900/70 p-4 text-center" data-move="scissors">
+            <p class="text-4xl mb-1">✌️</p>
+            <p class="font-medium">Scissors</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="casino-card rounded-2xl p-4 sm:p-6 flex flex-col justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-amber-300">Computer</h3>
+          <p class="text-sm text-slate-400 mb-4">Move reveals after your selection.</p>
+        </div>
+        <div id="computerReveal" class="rounded-xl border border-dashed border-slate-600 bg-slate-900/60 p-8 text-center min-h-[180px] grid place-items-center">
+          <div>
+            <p class="text-5xl mb-2">❔</p>
+            <p class="text-slate-400">Waiting for your move...</p>
+          </div>
+        </div>
+        <p id="roundResult" class="mt-4 text-xl font-bold text-center text-slate-300">No round played yet</p>
+      </div>
+    </section>
+
+    <section class="casino-card rounded-2xl p-4 sm:p-6">
+      <h3 class="text-lg font-semibold text-amber-300 mb-4">Recent Plays</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-slate-400 border-b border-slate-700">
+              <th class="py-2">#</th>
+              <th class="py-2">Bet</th>
+              <th class="py-2">Your Move</th>
+              <th class="py-2">Computer</th>
+              <th class="py-2">Outcome</th>
+              <th class="py-2">Payout</th>
+              <th class="py-2">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="recentPlays" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const moves = ["rock", "paper", "scissors"];
+    const moveEmoji = { rock: "✊", paper: "✋", scissors: "✌️" };
+    let balance = 1000;
+    let roundCounter = 0;
+
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const betInput = document.getElementById("betAmount");
+    const feedback = document.getElementById("feedback");
+    const roundResult = document.getElementById("roundResult");
+    const computerReveal = document.getElementById("computerReveal");
+    const recentPlays = document.getElementById("recentPlays");
+
+    function formatMoney(amount) {
+      return `$${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function updateBalanceDisplay() {
+      balanceDisplay.textContent = formatMoney(balance);
+    }
+
+    function setBetAmount(value) {
+      const safe = Math.max(1, Math.floor(value));
+      betInput.value = safe;
+    }
+
+    function validateBet() {
+      const bet = Math.floor(Number(betInput.value));
+      if (!Number.isFinite(bet) || bet < 1) {
+        feedback.textContent = "Enter a valid bet amount of at least $1.";
+        return null;
+      }
+      if (bet > balance) {
+        feedback.textContent = "Insufficient balance for that bet.";
+        return null;
+      }
+      return bet;
+    }
+
+    function getOutcome(player, computer) {
+      if (player === computer) return "draw";
+      if (
+        (player === "rock" && computer === "scissors") ||
+        (player === "paper" && computer === "rock") ||
+        (player === "scissors" && computer === "paper")
+      ) return "win";
+      return "loss";
+    }
+
+    function renderComputer(move) {
+      computerReveal.innerHTML = `
+        <div class="reveal-pulse">
+          <p class="text-5xl mb-2">${moveEmoji[move]}</p>
+          <p class="text-slate-300 capitalize">${move}</p>
+        </div>
+      `;
+    }
+
+    function addRecentPlay({ bet, playerMove, computerMove, outcome, payout, balanceAfter }) {
+      const row = document.createElement("tr");
+      roundCounter += 1;
+      const colorClass = outcome === "win" ? "text-emerald-400" : outcome === "loss" ? "text-red-400" : "text-amber-300";
+      row.innerHTML = `
+        <td class="py-2 pr-2">${roundCounter}</td>
+        <td class="py-2 pr-2">${formatMoney(bet)}</td>
+        <td class="py-2 pr-2 capitalize">${playerMove}</td>
+        <td class="py-2 pr-2 capitalize">${computerMove}</td>
+        <td class="py-2 pr-2 ${colorClass} capitalize font-semibold">${outcome}</td>
+        <td class="py-2 pr-2">${formatMoney(payout)}</td>
+        <td class="py-2 pr-2">${formatMoney(balanceAfter)}</td>
+      `;
+      recentPlays.prepend(row);
+    }
+
+    function playRound(playerMove) {
+      const bet = validateBet();
+      if (bet === null) return;
+
+      const computerMove = moves[Math.floor(Math.random() * moves.length)];
+      const outcome = getOutcome(playerMove, computerMove);
+
+      let payout = 0;
+      if (outcome === "win") payout = bet * 2;
+      if (outcome === "draw") payout = bet;
+
+      balance = balance - bet + payout;
+      updateBalanceDisplay();
+      renderComputer(computerMove);
+
+      roundResult.className = "mt-4 text-xl font-bold text-center";
+      if (outcome === "win") {
+        roundResult.classList.add("status-win");
+        roundResult.textContent = `You WIN ${formatMoney(payout - bet)} profit!`;
+      } else if (outcome === "loss") {
+        roundResult.classList.add("status-loss");
+        roundResult.textContent = `You LOST ${formatMoney(bet)}.`;
+      } else {
+        roundResult.classList.add("status-draw");
+        roundResult.textContent = "Draw — your bet was refunded.";
+      }
+
+      feedback.textContent = `You played ${playerMove}, computer played ${computerMove}.`;
+
+      addRecentPlay({
+        bet,
+        playerMove,
+        computerMove,
+        outcome,
+        payout,
+        balanceAfter: balance,
+      });
+    }
+
+    document.querySelectorAll(".quick-bet").forEach((button) => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.bet;
+        if (value === "all") {
+          if (balance < 1) {
+            feedback.textContent = "Balance is empty. Refresh to restart demo.";
+            return;
+          }
+          setBetAmount(balance);
+        } else {
+          setBetAmount(Number(value));
+        }
+      });
+    });
+
+    document.querySelectorAll(".move-card").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (balance < 1) {
+          feedback.textContent = "Balance is empty. Refresh to restart demo.";
+          return;
+        }
+        playRound(button.dataset.move);
+      });
+    });
+
+    betInput.addEventListener("change", () => {
+      if (betInput.value === "") return;
+      setBetAmount(Number(betInput.value));
+    });
+
+    updateBalanceDisplay();
+  </script>
 </body>
 </html>
